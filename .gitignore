@@ -1,0 +1,7 @@
+# Pacotes de insumos e resultados NÃO vão para o git:
+# insumos viajam como assets da release; resultados voltam como artifacts.
+dist/
+resultados/
+saida/
+*.tar.gz
+__pycache__/

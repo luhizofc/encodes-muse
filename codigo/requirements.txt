@@ -1,0 +1,4 @@
+# Mesmas versões validadas na VM local em 11 dez 2026 (python3.12 local;
+# o runner ubuntu-24.04 usa Python 3.12 via actions/setup-python).
+numpy==1.26.4
+Pillow==10.2.0

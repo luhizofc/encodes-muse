@@ -1,0 +1,140 @@
+name: Encode de aula (motion)
+
+# Pipeline de encodes do curso Muse na Prática no GitHub Actions.
+# Desenho: o repositório guarda SÓ código (builder, QA, scripts, fila).
+# Os insumos de cada aula (narração, telas, poses, legendas, config)
+# viajam como asset pacote-<slug>.tar.gz de uma release deste repo
+# (gerados por scripts/preparar_pacote.py) — nada de asset pesado no git.
+# Cada aula roda num runner próprio (matriz), em paralelo, e devolve
+# mp4 + summary + frames de QA como artifact para download.
+#
+# Pré-requisito: existir a release com os pacotes. Ver README.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      aulas:
+        description: 'Slugs separados por vírgula (ex.: aula-2-5-facebook-threads,aula-3-4-rotina-automatica) ou "todas"'
+        required: true
+        default: 'todas'
+        type: string
+      release_insumos:
+        description: 'Tag da release com os pacotes de insumos'
+        required: true
+        default: 'insumos-onda2'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  preparar:
+    name: Montar a matriz de aulas
+    runs-on: ubuntu-24.04
+    outputs:
+      matriz: ${{ steps.montar.outputs.matriz }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: montar
+        env:
+          AULAS: ${{ inputs.aulas }}
+        run: |
+          if [ "$AULAS" = "todas" ]; then
+            MATRIZ=$(jq -c '{aula: .aulas}' scripts/fila-onda2.json)
+          else
+            MATRIZ=$(jq -c --arg lista "$AULAS" '
+              {aula: [.aulas[] | select(.slug as $s | ($lista | split(",") | map(gsub("^\\s+|\\s+$"; "")) | index($s)))]}
+            ' scripts/fila-onda2.json)
+          fi
+          N=$(echo "$MATRIZ" | jq '.aula | length')
+          echo "Aulas na matriz: $N"
+          [ "$N" -gt 0 ] || { echo "ERRO: nenhum slug válido em '$AULAS' (confira scripts/fila-onda2.json)"; exit 1; }
+          echo "matriz=$MATRIZ" >> "$GITHUB_OUTPUT"
+
+  encode:
+    name: Encode ${{ matrix.aula.slug }}
+    needs: preparar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix: ${{ fromJson(needs.preparar.outputs.matriz) }}
+    env:
+      SLUG: ${{ matrix.aula.slug }}
+      CONFIG: ${{ matrix.aula.config }}
+      MP4: ${{ matrix.aula.mp4 }}
+      ESPERADA: ${{ matrix.aula.duracao_esperada }}
+      # BASE_REAL (árvore do curso recriada no runner) é definido no
+      # passo de extração, porque o builder usa ~/workspace/... fixo.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependências de sistema (ffmpeg + fontes DejaVu do builder)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          ls /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          ffmpeg -version | head -1
+
+      - name: Dependências Python (numpy + Pillow, versões da VM local)
+        run: pip install -r codigo/requirements.txt
+
+      - name: Baixar o pacote de insumos da aula (asset da release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/insumos
+          gh release download "${{ inputs.release_insumos }}" \
+            --pattern "pacote-${SLUG}.tar.gz" --dir /tmp/insumos
+          ls -lh /tmp/insumos
+
+      - name: Extrair insumos e instalar o builder na árvore do curso
+        run: |
+          # O builder usa caminhos fixos a partir de ~/workspace/canal-muse-em-portugues
+          # (BASE no código). Recriamos exatamente essa árvore no runner.
+          DEST="$HOME/workspace/canal-muse-em-portugues"
+          mkdir -p "$DEST"
+          tar -xzf "/tmp/insumos/pacote-${SLUG}.tar.gz" -C "$DEST"
+          cp codigo/build_motion_aula.py codigo/qa_aula_frames.py "$DEST/work/"
+          echo "BASE_REAL=$DEST" >> "$GITHUB_ENV"
+          find "$DEST" -type f | sort
+
+      - name: Rodar o builder (mesmo comando do runner local)
+        timeout-minutes: 330
+        run: |
+          cd "$BASE_REAL"
+          python3 work/build_motion_aula.py "$CONFIG" 2>&1 | tee "$GITHUB_WORKSPACE/build-${SLUG}.log"
+
+      - name: Validar o mp4 (ffprobe, duração ±5s — regra do runner local)
+        run: |
+          bash scripts/validar_resultado.sh "$BASE_REAL/$MP4" "$ESPERADA"
+
+      - name: QA de frames (G7 — folha de contato)
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/saida/qa"
+          cd "$BASE_REAL"
+          python3 work/qa_aula_frames.py "$BASE_REAL/$MP4" "$GITHUB_WORKSPACE/saida/qa" || true
+          ls -lh "$GITHUB_WORKSPACE/saida/qa" || true
+
+      - name: Coletar saídas
+        if: always()
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/saida"
+          cp "$BASE_REAL/$MP4" "$GITHUB_WORKSPACE/saida/" 2>/dev/null || true
+          cp "$BASE_REAL/work/summary-${SLUG}.json" "$GITHUB_WORKSPACE/saida/" 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/build-${SLUG}.log" "$GITHUB_WORKSPACE/saida/" 2>/dev/null || true
+          ls -lhR "$GITHUB_WORKSPACE/saida"
+
+      - name: Publicar artifact (mp4 + summary + QA + log)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aula-${{ matrix.aula.slug }}
+          path: saida/
+          if-no-files-found: warn
+          retention-days: 14
