@@ -1,0 +1,12 @@
+{
+ "aulas": [
+  {
+   "config": "work/config-abertura-gestor.json",
+   "duracao_esperada": 32.07,
+   "mp4": "videos/abertura-gestor.mp4",
+   "slug": "abertura-gestor"
+  }
+ ],
+ "descricao": "Fila da abertura do curso Muse como Gestor de Trafego - versao 1, produzida em 11 dez 2026. duracao_esperada = narracao + 7s (2s abertura + 5s fechamento); tolerancia +/-5s.",
+ "release_insumos": "insumos-intro-gestor"
+}
