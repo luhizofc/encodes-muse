@@ -86,7 +86,7 @@ for _ in range(4):
     GRAINS.append(g)
 
 def grain(im, fi):
-    return Image.blend(im, Image.merge("RGB", (GRAINS[fi % 4],) * 3), 0.035)
+    return Image.blend(im, Image.merge("RGB", (GRAINS[fi % 4],) * 3), 0.02)
 
 # ---------------- utilidades de desenho ----------------
 def text_w(d, t, f):
@@ -308,7 +308,7 @@ def phone_app(c, t):
         bd = ImageDraw.Draw(ban)
         bd.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=24, fill=GOLD_L + (255,))
         bd.text((28, 18), "Corrida de culto", font=FBold(36), fill=NAVY2)
-        bd.text((28, 66), "GRÁTIS pra você · R$ 0,00", font=FTitle(38), fill=NAVY2)
+        bd.text((28, 68), "GRÁTIS pra você · R$ 0,00", font=FTitle(30), fill=NAVY2)
         ban2 = safe_resize(ban, s)
         if ban2 is not None:
             ph_img.paste(ban2, (36 + (bw - ban2.width) // 2, 906), ban2)
@@ -410,7 +410,7 @@ for idx, c in enumerate(CENAS):
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo",
                             "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
                             "-i", "-", "-an", "-c:v", "libx264", "-preset", "medium",
-                            "-crf", "14", "-pix_fmt", "yuv420p", seg_path], stdin=subprocess.PIPE)
+                            "-crf", "18", "-pix_fmt", "yuv420p", seg_path], stdin=subprocess.PIPE)
     fn = RENDER[c["tipo"]]
     first_frame = None
     mid_frame = None
@@ -488,7 +488,7 @@ for j, (_, when, vol) in enumerate(sfx_cues):
 filt.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,alimiter=limit=0.95[aout]")
 saida = os.path.join(PKG, CFG["saida"])
 cmd += ["-filter_complex", ";".join(filt), "-map", "0:v", "-map", "[aout]",
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", f"{TOTAL:.3f}", saida]
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", f"{TOTAL:.3f}", saida]
 subprocess.run(cmd, check=True)
 
 dur = probe(saida)
