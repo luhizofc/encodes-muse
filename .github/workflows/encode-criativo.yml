@@ -18,6 +18,11 @@ on:
         required: true
         default: 'pacote-criativo-zovia-v1.tar.gz'
         type: string
+      builder:
+        description: 'Builder em codigo/ (v2 = gatilhos por palavra + boca com portão de voz)'
+        required: true
+        default: 'build_criativo.py'
+        type: string
 
 permissions:
   contents: read
@@ -61,7 +66,7 @@ jobs:
       - name: Rodar o builder
         timeout-minutes: 100
         run: |
-          python3 codigo/build_criativo.py "$GITHUB_WORKSPACE/build" \
+          python3 "codigo/${{ inputs.builder }}" "$GITHUB_WORKSPACE/build" \
             2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: Coletar saídas
