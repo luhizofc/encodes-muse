@@ -323,7 +323,8 @@ def cena_personagem(c, t, fi):
     im = BG.copy()
     im = draw_title(im, c["titulo"], t, c)
     char = Image.open(os.path.join(PKG, c["personagem"])).convert("RGBA")
-    im = paste_char(im, char, W // 2, 1505, 800, t, c.get("entrada", "baixo"), c.get("treme", False))
+    im = paste_char(im, char, W // 2, int(c.get("char_base_y", 1505)),
+                    int(c.get("char_w", 800)), t, c.get("entrada", "baixo"), c.get("treme", False))
     # cartões de aviso: cada um entra no tempo da sua palavra (padrão v2);
     # compatível com o "cartao" único legado da v1 (fração do slot)
     cartoes = c.get("cartoes")
