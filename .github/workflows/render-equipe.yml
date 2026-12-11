@@ -26,24 +26,29 @@ jobs:
           cd pacote
           python3 alinhar.py
 
-      - name: Renderizar o criativo
+      - name: Renderizar o criativo (v2 — área segura de Reels)
         run: |
           cd pacote
           python3 render.py
+
+      - name: Stills de QA (1 por batida, enquadramento v2)
+        run: |
+          cd pacote
+          STILLS=1 python3 render.py
 
       - name: Folha de contato do vídeo final
         run: |
           cd pacote
           mkdir -p qa
-          ffmpeg -y -v error -i criativo-equipe-tela-v1.mp4 -vf "fps=1/4.6,scale=270:480,tile=4x2:padding=4:margin=4" -frames:v 1 qa/folha-final.png
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 criativo-equipe-tela-v1.mp4
+          ffmpeg -y -v error -i criativo-equipe-tela-v2.mp4 -vf "fps=1/4.6,scale=270:480,tile=4x2:padding=4:margin=4" -frames:v 1 qa/folha-final.png
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 criativo-equipe-tela-v2.mp4
 
       - name: Subir resultado (mp4 + QA + alinhamento)
         uses: actions/upload-artifact@v4
         with:
-          name: criativo-equipe-tela
+          name: criativo-equipe-tela-v2
           path: |
-            pacote/criativo-equipe-tela-v1.mp4
+            pacote/criativo-equipe-tela-v2.mp4
             pacote/qa/
             pacote/alinhamento.json
           retention-days: 14
