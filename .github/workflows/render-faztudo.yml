@@ -23,6 +23,7 @@ jobs:
 
       - name: Montar árvore de trabalho (caminhos fixos do render.py)
         run: |
+          mkdir -p ~/workspace
           cp -r pacote/workspace/canal-muse-em-portugues ~/workspace/
           mkdir -p ~/.local/share/fonts
           cp pacote/fonts/*.ttf ~/.local/share/fonts/
