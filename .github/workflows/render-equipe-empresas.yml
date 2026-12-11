@@ -1,0 +1,49 @@
+name: render-equipe-empresas
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Baixar insumos da release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download insumos-equipe-empresas --repo ${{ github.repository }} --pattern 'pacote-equipe-empresas.tar.gz'
+          tar -xzf pacote-equipe-empresas.tar.gz
+          ls -la pacote
+
+      - name: Instalar ffmpeg e dependências Python
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          pip install --quiet numpy==1.26.4 Pillow==10.2.0 faster-whisper==1.0.3
+
+      - name: Alinhar narração (faster-whisper, palavra a palavra)
+        run: |
+          cd pacote
+          python3 alinhar.py
+
+      - name: Renderizar o criativo
+        run: |
+          cd pacote
+          python3 render.py
+
+      - name: Folha de contato do vídeo final
+        run: |
+          cd pacote
+          mkdir -p qa
+          ffmpeg -y -v error -i criativo-equipe-empresas-saiba-mais-v1.mp4 -vf "fps=1/5.5,scale=270:480,tile=5x2:padding=4:margin=4" -frames:v 1 qa/folha-final.png
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 criativo-equipe-empresas-saiba-mais-v1.mp4
+
+      - name: Subir resultado (mp4 + QA + alinhamento)
+        uses: actions/upload-artifact@v4
+        with:
+          name: criativo-equipe-empresas
+          path: |
+            pacote/criativo-equipe-empresas-saiba-mais-v1.mp4
+            pacote/qa/
+            pacote/alinhamento.json
+          retention-days: 14
