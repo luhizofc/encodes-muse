@@ -1,0 +1,84 @@
+name: Encode de criativo (formato anúncio de app)
+
+# Criativos verticais 1080x1920 dirigidos por config.json (builder genérico
+# codigo/build_criativo.py). Os insumos (narração, personagens, fontes, sfx,
+# config) viajam como asset pacote-*.tar.gz de uma release deste repo —
+# nada de asset pesado no git, mesmo padrão dos encodes de aula.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_insumos:
+        description: 'Tag da release com o pacote de insumos'
+        required: true
+        default: 'insumos-criativos'
+        type: string
+      pacote:
+        description: 'Nome do asset do pacote (tar.gz)'
+        required: true
+        default: 'pacote-criativo-zovia-v1.tar.gz'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  encode:
+    name: Encode criativo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependências de sistema (ffmpeg)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Dependências Python (numpy + Pillow)
+        run: pip install -r codigo/requirements.txt
+
+      - name: Baixar o pacote de insumos (asset da release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/pacote
+          gh release download "${{ inputs.release_insumos }}" \
+            --pattern "${{ inputs.pacote }}" --dir /tmp/pacote
+          ls -lh /tmp/pacote
+
+      - name: Extrair o pacote
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build"
+          tar -xzf "/tmp/pacote/${{ inputs.pacote }}" -C "$GITHUB_WORKSPACE/build"
+          find "$GITHUB_WORKSPACE/build" -type f | sort
+
+      - name: Rodar o builder
+        timeout-minutes: 100
+        run: |
+          python3 codigo/build_criativo.py "$GITHUB_WORKSPACE/build" \
+            2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+
+      - name: Coletar saídas
+        if: always()
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/saida"
+          cp "$GITHUB_WORKSPACE/build"/*.mp4 "$GITHUB_WORKSPACE/saida/" 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/build/folha-contato.png" "$GITHUB_WORKSPACE/saida/" 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/build/summary-criativo.json" "$GITHUB_WORKSPACE/saida/" 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/build.log" "$GITHUB_WORKSPACE/saida/" 2>/dev/null || true
+          ls -lhR "$GITHUB_WORKSPACE/saida"
+
+      - name: Publicar artifact (mp4 + folha de contato + summary + log)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: criativo
+          path: saida/
+          if-no-files-found: warn
+          retention-days: 14
