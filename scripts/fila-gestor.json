@@ -1,0 +1,126 @@
+{
+ "aulas": [
+  {
+   "config": "work/config-gestor-1-1-o-que-e-bm.json",
+   "duracao_esperada": 164.85,
+   "mp4": "videos/gestor-1-1-o-que-e-bm.mp4",
+   "slug": "gestor-1-1-o-que-e-bm"
+  },
+  {
+   "config": "work/config-gestor-1-2-criando-a-bm.json",
+   "duracao_esperada": 209.04,
+   "mp4": "videos/gestor-1-2-criando-a-bm.mp4",
+   "slug": "gestor-1-2-criando-a-bm"
+  },
+  {
+   "config": "work/config-gestor-1-3-conta-de-anuncio.json",
+   "duracao_esperada": 165.31,
+   "mp4": "videos/gestor-1-3-conta-de-anuncio.mp4",
+   "slug": "gestor-1-3-conta-de-anuncio"
+  },
+  {
+   "config": "work/config-gestor-1-4-verificacao-permissoes.json",
+   "duracao_esperada": 152.92,
+   "mp4": "videos/gestor-1-4-verificacao-permissoes.mp4",
+   "slug": "gestor-1-4-verificacao-permissoes"
+  },
+  {
+   "config": "work/config-gestor-2-1-criando-o-pixel.json",
+   "duracao_esperada": 137.28,
+   "mp4": "videos/gestor-2-1-criando-o-pixel.mp4",
+   "slug": "gestor-2-1-criando-o-pixel"
+  },
+  {
+   "config": "work/config-gestor-2-2-pixel-no-site-e-kiwify.json",
+   "duracao_esperada": 137.92,
+   "mp4": "videos/gestor-2-2-pixel-no-site-e-kiwify.mp4",
+   "slug": "gestor-2-2-pixel-no-site-e-kiwify"
+  },
+  {
+   "config": "work/config-gestor-2-3-confirmando-eventos.json",
+   "duracao_esperada": 147.02,
+   "mp4": "videos/gestor-2-3-confirmando-eventos.mp4",
+   "slug": "gestor-2-3-confirmando-eventos"
+  },
+  {
+   "config": "work/config-gestor-3-1-por-que-aquecer.json",
+   "duracao_esperada": 120.97,
+   "mp4": "videos/gestor-3-1-por-que-aquecer.mp4",
+   "slug": "gestor-3-1-por-que-aquecer"
+  },
+  {
+   "config": "work/config-gestor-3-2-campanha-aquecimento.json",
+   "duracao_esperada": 154.15,
+   "mp4": "videos/gestor-3-2-campanha-aquecimento.mp4",
+   "slug": "gestor-3-2-campanha-aquecimento"
+  },
+  {
+   "config": "work/config-gestor-3-3-primeiros-dias.json",
+   "duracao_esperada": 127.25,
+   "mp4": "videos/gestor-3-3-primeiros-dias.mp4",
+   "slug": "gestor-3-3-primeiros-dias"
+  },
+  {
+   "config": "work/config-gestor-4-1-alcance-x-vendas.json",
+   "duracao_esperada": 132.57,
+   "mp4": "videos/gestor-4-1-alcance-x-vendas.mp4",
+   "slug": "gestor-4-1-alcance-x-vendas"
+  },
+  {
+   "config": "work/config-gestor-4-2-textos-do-anuncio.json",
+   "duracao_esperada": 131.11,
+   "mp4": "videos/gestor-4-2-textos-do-anuncio.mp4",
+   "slug": "gestor-4-2-textos-do-anuncio"
+  },
+  {
+   "config": "work/config-gestor-4-3-primeiro-anuncio.json",
+   "duracao_esperada": 172.86,
+   "mp4": "videos/gestor-4-3-primeiro-anuncio.mp4",
+   "slug": "gestor-4-3-primeiro-anuncio"
+  },
+  {
+   "config": "work/config-gestor-5-1-case-dois-jollys.json",
+   "duracao_esperada": 148.03,
+   "mp4": "videos/gestor-5-1-case-dois-jollys.mp4",
+   "slug": "gestor-5-1-case-dois-jollys"
+  },
+  {
+   "config": "work/config-gestor-5-2-roteiro-e-copy.json",
+   "duracao_esperada": 139.29,
+   "mp4": "videos/gestor-5-2-roteiro-e-copy.mp4",
+   "slug": "gestor-5-2-roteiro-e-copy"
+  },
+  {
+   "config": "work/config-gestor-6-1-metricas-que-importam.json",
+   "duracao_esperada": 164.86,
+   "mp4": "videos/gestor-6-1-metricas-que-importam.mp4",
+   "slug": "gestor-6-1-metricas-que-importam"
+  },
+  {
+   "config": "work/config-gestor-6-2-o-que-mudar.json",
+   "duracao_esperada": 184.77,
+   "mp4": "videos/gestor-6-2-o-que-mudar.mp4",
+   "slug": "gestor-6-2-o-que-mudar"
+  },
+  {
+   "config": "work/config-gestor-6-3-pausar-escalar.json",
+   "duracao_esperada": 142.0,
+   "mp4": "videos/gestor-6-3-pausar-escalar.mp4",
+   "slug": "gestor-6-3-pausar-escalar"
+  },
+  {
+   "config": "work/config-gestor-7-1-quando-da-problema.json",
+   "duracao_esperada": 153.38,
+   "mp4": "videos/gestor-7-1-quando-da-problema.mp4",
+   "slug": "gestor-7-1-quando-da-problema"
+  },
+  {
+   "config": "work/config-gestor-7-2-conta-restrita.json",
+   "duracao_esperada": 154.38,
+   "mp4": "videos/gestor-7-2-conta-restrita.mp4",
+   "slug": "gestor-7-2-conta-restrita"
+  }
+ ],
+ "descricao": "Fila do curso Muse como Gestor de Trafego - 19 aulas (7 modulos), produzidas em 11 dez 2026. duracao_esperada = narracao + 7s (2s abertura + 5s fechamento); tolerancia +/-5s.",
+ "release_insumos": "insumos-gestor"
+}
