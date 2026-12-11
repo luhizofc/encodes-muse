@@ -110,13 +110,13 @@
   },
   {
    "config": "work/config-gestor-7-1-quando-da-problema.json",
-   "duracao_esperada": 153.38,
+   "duracao_esperada": 156.55,
    "mp4": "videos/gestor-7-1-quando-da-problema.mp4",
    "slug": "gestor-7-1-quando-da-problema"
   },
   {
    "config": "work/config-gestor-7-2-conta-restrita.json",
-   "duracao_esperada": 154.38,
+   "duracao_esperada": 156.22,
    "mp4": "videos/gestor-7-2-conta-restrita.mp4",
    "slug": "gestor-7-2-conta-restrita"
   }
