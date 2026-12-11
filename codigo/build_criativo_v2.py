@@ -53,7 +53,7 @@ def probe(p):
 CENAS = CFG["cenas"]
 for c in CENAS:
     c["dur"] = probe(os.path.join(PKG, c["audio"]))
-    c["slot"] = round((c["dur"] + TAIL) * FPS) / FPS
+    c["slot"] = round((c["dur"] + float(c.get("tail", TAIL))) * FPS) / FPS
     c["n"] = int(round(c["slot"] * FPS))
 STARTS = []
 _acc = 0.0
@@ -455,7 +455,7 @@ def phone_app(c, t):
         bd = ImageDraw.Draw(ban)
         bd.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=24, fill=GOLD_L + (255,))
         bd.text((28, 18), "Corrida de culto", font=FBold(36), fill=NAVY2)
-        bd.text((28, 68), "GRÁTIS pra você · R$ 0,00", font=FTitle(30), fill=NAVY2)
+        bd.text((28, 68), "GRÁTIS pra você", font=FTitle(34), fill=NAVY2)
         bd.text((28, 108), "paga pela igreja parceira", font=FBody(25), fill=NAVY2)
         ban2 = safe_resize(ban, s)
         if ban2 is not None:
@@ -573,7 +573,7 @@ def cena_final(c, t, fi):
             im.paste(btn2, ((W - btn2.width) // 2, 1090 + (bh - btn2.height) // 2), btn2)
         d = ImageDraw.Draw(im)
         center_text(d, W / 2, 1270, "e entra na lista do piloto", FBody(38), (70, 52, 8))
-    center_text(d, W / 2, 1420, "esse vídeo foi feito por inteligência artificial", FBody(36), (70, 52, 8))
+    center_text(d, W / 2, 1420, "esse vídeo foi feito por inteligência artificial", FBody(43), (70, 52, 8))
     return im
 
 RENDER = {"personagem": cena_personagem, "logo": cena_logo, "app": cena_app,
