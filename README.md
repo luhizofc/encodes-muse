@@ -6,8 +6,22 @@ padrão de **4 vCPU / 16 GB RAM**, job de até 6h), em vez da VM local
 (1,5 CPU compartilhada / 6 GB, ~60–70 min por aula, um ffmpeg por vez)
 ou da instância gratuita da Oracle (sem capacidade em São Paulo).
 
-Preparado em 11 dez 2026. **Status: tudo pronto localmente; falta só o
-passo do Luhiz (criar a conta/repo no GitHub) — ver o fim deste arquivo.**
+Preparado em 11 dez 2026. **Status: EM OPERAÇÃO** — conta e repo
+`luhizofc/encodes-muse` criados, Onda 2 codificada aqui (teste 7min57s),
+e desde 11 dez 2026 o GitHub Actions é a fábrica padrão de vídeos.
+
+---
+
+## REGRA PADRÃO (decisão do Luhiz, 11 dez 2026, 04:07)
+
+**Todo encode/render de vídeo NASCE no GitHub Actions.** A VM local não
+codifica mais aulas nem renders das filas — ela só roda **UMA carga
+pesada por vez** (ex.: Wav2Lip do Resgate) e cuida de navegador,
+automações e atendimento. Os guardiões locais da Onda 3 e do Módulo 8
+foram DESARMADOS para não duplicar encodes (flag
+`hidden_files/github-assumiu-encodes.flag` no goal; ver os scripts
+`guardiao_*.sh`). Kaggle (GPU) e PAYG da Oracle **NÃO** foram aprovados.
+Plano completo: `~/workspace/infra-plano-cargas.md`.
 
 ---
 
@@ -122,10 +136,16 @@ gh run download <id-da-run> --dir resultados/
 # -> resultados/aula-<slug>/… mp4 + summary + qa/ + log
 ```
 
-Novas levas (Onda 3, Módulo 8…): atualizar `scripts/fila-onda2.json`
-(ou criar `fila-onda3.json` + release `insumos-onda3`), rodar
-`preparar_pacote.py --fila …`, subir a release e disparar com
-`-f release_insumos=insumos-onda3`.
+Novas levas (Onda 3, Módulo 8…): criar `scripts/fila-<leva>.json` +
+release `insumos-<leva>`, rodar `preparar_pacote.py --fila …`, subir a
+release e disparar informando release E fila:
+`bash scripts/disparar_fila.sh todas insumos-onda3 fila-onda3.json`
+(o workflow tem o input `fila`, default `fila-onda2.json`). Levas já
+criadas: `insumos-onda3` (só 0.2 e 3.2 — as 7 bloqueadas ficam fora) e
+`insumos-modulo8` (8.1, 8.2, 8.3). Atenção: configs novos podem trazer
+caminhos ABSOLUTOS (`/home/hatch/...`) — o `preparar_pacote.py`
+normaliza para relativos dentro do pacote; o config original da árvore
+do curso não é alterado.
 
 ## Teste local executado (11 dez 2026)
 
