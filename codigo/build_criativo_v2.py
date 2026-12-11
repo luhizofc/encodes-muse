@@ -117,7 +117,7 @@ def erase_mouth(pose, mx, my, mw):
     a = np.array(pose.convert("RGB")).astype(float)
     x0, x1 = int(mx - mw * 0.62), int(mx + mw * 0.62)
     y0, y1 = int(my - mw * 0.36), int(my + mw * 0.36)
-    x0, y0 = max(0, x0), max(0, y0); x1, y1 = min(a.shape[1], a.shape[0]), min(a.shape[0], a.shape[1])
+    x0, y0 = max(0, x0), max(0, y0); x1, y1 = min(a.shape[1], x1), min(a.shape[0], y1)
     above = a[max(0, y0 - 12):y0 - 2, x0:x1].reshape(-1, 3).mean(axis=0)
     below = a[y1 + 2:y1 + 12, x0:x1].reshape(-1, 3).mean(axis=0)
     for yy in range(y0, y1):
