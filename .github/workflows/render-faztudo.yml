@@ -39,8 +39,9 @@ jobs:
           txt = " ".join(s.text for s in segs).strip()
           print("TRANSCRICAO SEG-07:", txt)
           low = txt.lower()
-          assert "cinco" in low, "ERRO: 'trinta e cinco' nao encontrado na narracao do seg-07"
-          assert "trinta e dois" not in low and "32" not in low, "ERRO: ainda ha '32' na narracao do seg-07"
+          import re
+          assert ("35" in low or "cinco" in low), "ERRO: '35 aulas' nao encontrado na narracao do seg-07"
+          assert "trinta e dois" not in low and not re.search(r"\b32\b", low), "ERRO: ainda ha '32' na narracao do seg-07"
           print("OK: seg-07 diz 35 aulas")
           PYEOF
 
