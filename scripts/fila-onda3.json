@@ -1,1 +1,54 @@
-{"aulas":[{"config":"work/config-aula-aula-0-2-como-funciona-o-curso.json","duracao_esperada":156.29,"mp4":"videos/aula-0-2-como-funciona-o-curso.mp4","slug":"aula-0-2-como-funciona-o-curso"},{"config":"work/config-aula-aula-3-2-resumo-manha.json","duracao_esperada":139.9,"mp4":"videos/aula-3-2-resumo-manha.mp4","slug":"aula-3-2-resumo-manha"},{"config":"work/config-aula-aula-5-2-respostas-automaticas.json","duracao_esperada":263.62,"mp4":"videos/aula-5-2-respostas-automaticas.mp4","slug":"aula-5-2-respostas-automaticas"}],"descricao":"Fila da Onda 3 — 0.2 e 3.2 (prontas em 10 dez, codificadas na run 48734123270) + 5.2 DESBLOQUEADA em 11 dez 2026 (decisão do dono: configuração no Meta Business Suite; caminho real verificado ao vivo). As demais (1.2, 2.4, 2.6, 6.1, 6.2, 6.4) seguem BLOQUEADAS por verificação ao vivo e NÃO entram nesta fila. duracao_esperada = narração + 7s (2s abertura + 5s fechamento); tolerância ±5s. Configs originais usam caminhos absolutos — o preparar_pacote.py normaliza para relativos dentro do pacote.","release_insumos":"insumos-onda3"}
+{
+ "aulas": [
+  {
+   "config": "work/config-aula-aula-0-2-como-funciona-o-curso.json",
+   "duracao_esperada": 156.29,
+   "mp4": "videos/aula-0-2-como-funciona-o-curso.mp4",
+   "slug": "aula-0-2-como-funciona-o-curso"
+  },
+  {
+   "config": "work/config-aula-aula-3-2-resumo-manha.json",
+   "duracao_esperada": 139.9,
+   "mp4": "videos/aula-3-2-resumo-manha.mp4",
+   "slug": "aula-3-2-resumo-manha"
+  },
+  {
+   "config": "work/config-aula-aula-5-2-respostas-automaticas.json",
+   "duracao_esperada": 263.62,
+   "mp4": "videos/aula-5-2-respostas-automaticas.mp4",
+   "slug": "aula-5-2-respostas-automaticas"
+  },
+  {
+   "config": "work/config-aula-aula-1-2-criando-sua-conta.json",
+   "duracao_esperada": 141.34,
+   "mp4": "videos/aula-1-2-criando-sua-conta.mp4",
+   "slug": "aula-1-2-criando-sua-conta"
+  },
+  {
+   "config": "work/config-aula-aula-2-6-erros-comuns.json",
+   "duracao_esperada": 164.67,
+   "mp4": "videos/aula-2-6-erros-comuns.mp4",
+   "slug": "aula-2-6-erros-comuns"
+  },
+  {
+   "config": "work/config-aula-aula-6-1-voz.json",
+   "duracao_esperada": 135.85,
+   "mp4": "videos/aula-6-1-voz.mp4",
+   "slug": "aula-6-1-voz"
+  },
+  {
+   "config": "work/config-aula-aula-6-2-agentes.json",
+   "duracao_esperada": 209.83,
+   "mp4": "videos/aula-6-2-agentes.mp4",
+   "slug": "aula-6-2-agentes"
+  },
+  {
+   "config": "work/config-aula-aula-6-4-limites.json",
+   "duracao_esperada": 163.22,
+   "mp4": "videos/aula-6-4-limites.mp4",
+   "slug": "aula-6-4-limites"
+  }
+ ],
+ "descricao": "Fila da Onda 3 — 0.2, 3.2 e 5.2 codificadas (runs 48734123270 e 48746624677) + 5 DESTRAVADAS em 11 dez 2026 por verificação documental (1.2, 2.6, 6.1, 6.2, 6.4 — dossiê work/onda3-prep/verificacao-onda3-2026-12-11.md). Só a 2.4 segue bloqueada (sessão ao vivo). duracao_esperada = narração + 7s; tolerância ±5s.",
+ "release_insumos": "insumos-onda3"
+}
