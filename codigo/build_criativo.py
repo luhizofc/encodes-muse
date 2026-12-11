@@ -186,9 +186,13 @@ def paste_char(base, char, cx, base_y, scale_w, t, entrada, treme):
 def draw_title(base, linhas, t):
     d = ImageDraw.Draw(base)
     y = 196
+    _dm = ImageDraw.Draw(Image.new("RGB", (8, 8)))
     for i, ln in enumerate(linhas):
         size = 148 if ln.get("grande") else 88
         f = FTitle(size)
+        while text_w(_dm, ln["t"], f) > W - 140 and size > 40:
+            size -= 4
+            f = FTitle(size)
         cor = GOLD if ln["cor"] == "gold" else NAVY
         s = pop_scale(t, 0.06 + i * 0.10)
         if s <= 0: 
@@ -232,7 +236,7 @@ def cena_personagem(c, t, fi):
 
 def cena_logo(c, t, fi):
     frac = t / c["slot"]
-    r = ease_out(min(1.0, t / 0.65)) * 1500
+    r = ease_out(min(1.0, t / 0.55)) * 1500
     im = BG.copy()
     if r > 1:
         ov = Image.new("RGB", (W, H), (0, 0, 0))
@@ -241,7 +245,7 @@ def cena_logo(c, t, fi):
         md.ellipse([W/2 - r, 900 - r, W/2 + r, 900 + r], fill=255)
         im = Image.composite(BG_GOLD, im, m)
     d = ImageDraw.Draw(im)
-    s = pop_scale(t, 0.55)
+    s = pop_scale(t, 0.32)
     if s > 0:
         f = FTitle(215)
         tmp = Image.new("RGBA", (W, 300), (0, 0, 0, 0))
@@ -250,7 +254,7 @@ def cena_logo(c, t, fi):
         tmp2 = safe_resize(tmp, s)
         if tmp2 is not None:
             im.paste(tmp2, (int(W/2 - tmp2.width/2), int(830 - tmp2.height/2)), tmp2)
-        if frac > 0.42:
+        if frac > 0.38:
             d = ImageDraw.Draw(im)
             tracked_text(d, W / 2, 1010, "O CAMINHO E A VIDA · JO 14:6", FBody(37), NAVY, 5)
     return im
@@ -275,7 +279,7 @@ def phone_app(c, t):
     d.ellipse([78, 398, 102, 422], fill=(57, 217, 138, 255))
     d.ellipse([480, 178, 504, 202], fill=GOLD_PALE + (255,))
     d.text((44, 492), "Igreja Família do Reino", font=FBody(30), fill=(233, 237, 245))
-    d.text((44, 532), "Culto de domingo · 3,2 km", font=FBody(26), fill=(154, 167, 189))
+    d.text((44, 532), "Culto de domingo", font=FBody(26), fill=(154, 167, 189))
     # cartão do Motora
     if frac > 0.06:
         s = pop_scale(frac, 0.06, 0.22)
@@ -285,7 +289,7 @@ def phone_app(c, t):
         cd.ellipse([22, 34, 122, 134], fill=GOLD)
         center_text(cd, 72, 56, "M", FTitle(58), NAVY2)
         cd.text((146, 30), "Motora a caminho", font=FBold(37), fill=(242, 244, 248))
-        cd.text((146, 82), "chega em 6 min", font=FBody(29), fill=(154, 167, 189))
+        cd.text((146, 82), "a caminho de você", font=FBody(29), fill=(154, 167, 189))
         card2 = safe_resize(card, s)
         if card2 is not None:
             ph_img.paste(card2, (36 + (pw - 72 - card2.width) // 2, 596), card2)
@@ -303,7 +307,7 @@ def phone_app(c, t):
     # faixa corrida de culto grátis
     if frac > 0.60:
         s = pop_scale(frac, 0.60, 0.22)
-        bw, bh = pw - 72, 128
+        bw, bh = pw - 72, 152
         ban = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
         bd = ImageDraw.Draw(ban)
         bd.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=24, fill=GOLD_L + (255,))
@@ -314,7 +318,7 @@ def phone_app(c, t):
             ph_img.paste(ban2, (36 + (bw - ban2.width) // 2, 906), ban2)
     # botão
     d.rounded_rectangle([36, ph - 128, pw - 36, ph - 44], radius=24, fill=GOLD + (255,))
-    center_text(d, pw / 2, ph - 108, "Pedir ZOVIA agora", FBold(38), NAVY2)
+    center_text(d, pw / 2, ph - 108, "Quero participar", FBold(38), NAVY2)
     return ph_img
 
 def cena_app(c, t, fi):
@@ -369,7 +373,7 @@ def cena_final(c, t, fi):
     tracked_text(d, W / 2, 730, "O CAMINHO COM VIDA", FBody(38), NAVY, 6)
     if frac > 0.10:
         d.text((0, 0), "", font=FBody(10))  # noop p/ ordem de desenho
-        center_text(d, W / 2, 830, "esse vídeo foi feito por inteligência artificial", FBody(34), (70, 52, 8))
+        center_text(d, W / 2, 826, "esse vídeo foi feito por inteligência artificial", FBody(38), (70, 52, 8))
     if frac > 0.52:
         s2 = pop_scale(frac, 0.52, 0.22)
         bw, bh = 640, 128
