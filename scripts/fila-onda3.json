@@ -47,6 +47,12 @@
    "duracao_esperada": 163.22,
    "mp4": "videos/aula-6-4-limites.mp4",
    "slug": "aula-6-4-limites"
+  },
+  {
+   "config": "work/config-aula-aula-2-4-whatsapp.json",
+   "duracao_esperada": 213.65,
+   "mp4": "videos/aula-2-4-whatsapp.mp4",
+   "slug": "aula-2-4-whatsapp"
   }
  ],
  "descricao": "Fila da Onda 3 — 0.2, 3.2 e 5.2 codificadas (runs 48734123270 e 48746624677) + 5 DESTRAVADAS em 11 dez 2026 por verificação documental (1.2, 2.6, 6.1, 6.2, 6.4 — dossiê work/onda3-prep/verificacao-onda3-2026-12-11.md). Só a 2.4 segue bloqueada (sessão ao vivo). duracao_esperada = narração + 7s; tolerância ±5s.",
