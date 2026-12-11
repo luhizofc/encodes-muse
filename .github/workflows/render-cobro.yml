@@ -1,0 +1,39 @@
+name: render-cobro
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Baixar insumos da release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download insumos-cobro --repo ${{ github.repository }} --pattern 'pacote-cobro.tar.gz'
+          tar -xzf pacote-cobro.tar.gz
+          ls -la pacote
+
+      - name: Instalar ffmpeg e dependências Python
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          pip install --quiet numpy==1.26.4 Pillow==10.2.0
+
+      - name: Renderizar o criativo
+        env:
+          POSES_DIR: ${{ github.workspace }}/pacote/poses
+          POSES_JSON: ${{ github.workspace }}/pacote/poses.json
+        run: |
+          cd pacote
+          python3 render.py
+
+      - name: Subir resultado (mp4 + QA)
+        uses: actions/upload-artifact@v4
+        with:
+          name: criativo-cobro-muse
+          path: |
+            pacote/criativo-formato-cobro-muse-v1.mp4
+            pacote/qa/
+          retention-days: 14
