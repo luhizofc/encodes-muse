@@ -24,6 +24,7 @@ Uso:
 Saída: dist/pacote-<slug>.tar.gz (+ sha256 impresso no console).
 """
 import hashlib
+import io
 import json
 import os
 import sys
@@ -40,20 +41,44 @@ FIXOS = [
 ]
 
 
+def norm(p):
+    """Converte caminho absoluto da árvore local em relativo à BASE.
+
+    Configs das ondas mais novas (Onda 3, Módulo 8) trazem narration/segs/
+    screens/out ABSOLUTOS (/home/hatch/workspace/...). Localmente funciona
+    (o builder faz os.path.join(BASE, p) e o absoluto vence), mas no runner
+    do GitHub esse caminho não existe. O pacote, portanto, normaliza tudo
+    para relativo — o config ORIGINAL na árvore do curso não é tocado.
+    """
+    if isinstance(p, str) and p.startswith(BASE + "/"):
+        return p[len(BASE) + 1:]
+    return p
+
+
+def norm_profundo(obj):
+    if isinstance(obj, str):
+        return norm(obj)
+    if isinstance(obj, list):
+        return [norm_profundo(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: norm_profundo(v) for k, v in obj.items()}
+    return obj
+
+
 def coletar(config_rel):
     cfg_path = os.path.join(BASE, config_rel)
     cfg = json.load(open(cfg_path))
     slug = cfg["slug"]
     arquivos = set(FIXOS)
     arquivos.add(config_rel)
-    arquivos.add(cfg["segs"])
-    arquivos.add(cfg["narration"])
+    arquivos.add(norm(cfg["segs"]))
+    arquivos.add(norm(cfg["narration"]))
     arquivos.add(f"work/legendas-{slug}.srt")
     for s in cfg["screens"]:
-        arquivos.add(s)
+        arquivos.add(norm(s))
     for p in cfg.get("jolly_poses") or []:
         if p and p.get("img"):
-            arquivos.add(p["img"])
+            arquivos.add(norm(p["img"]))
     faltando = [a for a in sorted(arquivos)
                 if not os.path.exists(os.path.join(BASE, a))]
     if faltando:
@@ -70,7 +95,16 @@ def montar(config_rel):
         for rel in arquivos:
             full = os.path.join(BASE, rel)
             total += os.path.getsize(full)
-            tf.add(full, arcname=rel)
+            if rel == config_rel:
+                # Config entra NORMALIZADO (caminhos relativos à BASE),
+                # para o builder funcionar em qualquer máquina/runner.
+                cfg = norm_profundo(json.load(open(full)))
+                data = json.dumps(cfg, ensure_ascii=False, indent=1).encode()
+                info = tarfile.TarInfo(name=rel)
+                info.size = len(data)
+                tf.addfile(info, io.BytesIO(data))
+            else:
+                tf.add(full, arcname=rel)
     sha = hashlib.sha256(open(out, "rb").read()).hexdigest()
     print(f"{slug}: {len(arquivos)} arquivos, "
           f"{total/1e6:.1f} MB crus -> {os.path.getsize(out)/1e6:.1f} MB "

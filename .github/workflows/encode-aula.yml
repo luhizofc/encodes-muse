@@ -23,6 +23,11 @@ on:
         required: true
         default: 'insumos-onda2'
         type: string
+      fila:
+        description: 'Arquivo de fila em scripts/ (ex.: fila-onda2.json, fila-onda3.json, fila-modulo8.json)'
+        required: true
+        default: 'fila-onda2.json'
+        type: string
 
 permissions:
   contents: read
@@ -38,17 +43,19 @@ jobs:
       - id: montar
         env:
           AULAS: ${{ inputs.aulas }}
+          FILA: ${{ inputs.fila }}
         run: |
+          [ -f "scripts/$FILA" ] || { echo "ERRO: fila scripts/$FILA não existe"; exit 1; }
           if [ "$AULAS" = "todas" ]; then
-            MATRIZ=$(jq -c '{aula: .aulas}' scripts/fila-onda2.json)
+            MATRIZ=$(jq -c '{aula: .aulas}' "scripts/$FILA")
           else
             MATRIZ=$(jq -c --arg lista "$AULAS" '
               {aula: [.aulas[] | select(.slug as $s | ($lista | split(",") | map(gsub("^\\s+|\\s+$"; "")) | index($s)))]}
-            ' scripts/fila-onda2.json)
+            ' "scripts/$FILA")
           fi
           N=$(echo "$MATRIZ" | jq '.aula | length')
-          echo "Aulas na matriz: $N"
-          [ "$N" -gt 0 ] || { echo "ERRO: nenhum slug válido em '$AULAS' (confira scripts/fila-onda2.json)"; exit 1; }
+          echo "Aulas na matriz: $N (fila: $FILA)"
+          [ "$N" -gt 0 ] || { echo "ERRO: nenhum slug válido em '$AULAS' (confira scripts/$FILA)"; exit 1; }
           echo "matriz=$MATRIZ" >> "$GITHUB_OUTPUT"
 
   encode:
