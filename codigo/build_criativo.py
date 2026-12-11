@@ -313,6 +313,7 @@ def phone_app(c, t):
         bd.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=24, fill=GOLD_L + (255,))
         bd.text((28, 18), "Corrida de culto", font=FBold(36), fill=NAVY2)
         bd.text((28, 68), "GRÁTIS pra você · R$ 0,00", font=FTitle(30), fill=NAVY2)
+        bd.text((28, 108), "paga pela igreja parceira", font=FBody(25), fill=NAVY2)
         ban2 = safe_resize(ban, s)
         if ban2 is not None:
             ph_img.paste(ban2, (36 + (bw - ban2.width) // 2, 906), ban2)
