@@ -1,0 +1,101 @@
+name: render-faztudo
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Baixar insumos da release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download insumos-faztudo --repo ${{ github.repository }} --pattern 'pacote-faztudo.tar.gz'
+          tar -xzf pacote-faztudo.tar.gz
+          find pacote -type f | sort
+
+      - name: Instalar ffmpeg e dependências Python
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install --quiet numpy==1.26.4 Pillow==10.2.0 faster-whisper==1.0.3
+
+      - name: Montar árvore de trabalho (caminhos fixos do render.py)
+        run: |
+          cp -r pacote/workspace/canal-muse-em-portugues ~/workspace/
+          mkdir -p ~/.local/share/fonts
+          cp pacote/fonts/*.ttf ~/.local/share/fonts/
+          ls ~/workspace/canal-muse-em-portugues/criativos/faz-tudo-build
+
+      - name: Conferir narração do segmento 07 (35 aulas, sem "trinta e dois")
+        run: |
+          cd ~/workspace/canal-muse-em-portugues/criativos/faz-tudo-build
+          python3 - << 'PYEOF'
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small", device="cpu", compute_type="int8")
+          segs, _ = m.transcribe("narracao/fast/seg-07.mp3", language="pt")
+          txt = " ".join(s.text for s in segs).strip()
+          print("TRANSCRICAO SEG-07:", txt)
+          low = txt.lower()
+          assert "cinco" in low, "ERRO: 'trinta e cinco' nao encontrado na narracao do seg-07"
+          assert "trinta e dois" not in low and "32" not in low, "ERRO: ainda ha '32' na narracao do seg-07"
+          print("OK: seg-07 diz 35 aulas")
+          PYEOF
+
+      - name: Renderizar os 10 segmentos
+        run: |
+          cd ~/workspace/canal-muse-em-portugues/criativos/faz-tudo-build
+          python3 render.py 2>&1 | tee render.log
+          ls -la segs/
+
+      - name: Concatenar (filter concat, re-encode — sem stream copy)
+        run: |
+          cd ~/workspace/canal-muse-em-portugues/criativos/faz-tudo-build
+          ffmpeg -y -v error \
+            -i segs/seg-01.mp4 -i segs/seg-02.mp4 -i segs/seg-03.mp4 -i segs/seg-04.mp4 -i segs/seg-05.mp4 \
+            -i segs/seg-06.mp4 -i segs/seg-07.mp4 -i segs/seg-08.mp4 -i segs/seg-09.mp4 -i segs/seg-10.mp4 \
+            -filter_complex "[0:v][0:a][1:v][1:a][2:v][2:a][3:v][3:a][4:v][4:a][5:v][5:a][6:v][6:a][7:v][7:a][8:v][8:a][9:v][9:a]concat=n=10:v=1:a=1[v][a]" \
+            -map "[v]" -map "[a]" -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p \
+            -c:a aac -b:a 160k -movflags +faststart \
+            criativo-faz-tudo-invisivel-40mais-v2.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 criativo-faz-tudo-invisivel-40mais-v2.mp4
+
+      - name: QA técnico + stills + transcrição do vídeo final
+        run: |
+          cd ~/workspace/canal-muse-em-portugues/criativos/faz-tudo-build
+          mkdir -p qa
+          ffmpeg -v info -i criativo-faz-tudo-invisivel-40mais-v2.mp4 -vf "blackdetect=d=0.4:pix_th=0.10" -f null - 2> qa/blackdetect.log || true
+          ffmpeg -v info -i criativo-faz-tudo-invisivel-40mais-v2.mp4 -af "silencedetect=noise=-45dB:d=0.9" -f null - 2> qa/silencedetect.log || true
+          grep -c "black_start" qa/blackdetect.log || true
+          grep -c "silence_start" qa/silencedetect.log || true
+          ffmpeg -y -v error -i criativo-faz-tudo-invisivel-40mais-v2.mp4 -vf "fps=1/4.6,scale=270:480,tile=5x3:padding=4:margin=4" -frames:v 1 qa/folha-final.png
+          ACC=0
+          for i in 01 02 03 04 05 06; do
+            D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 segs/seg-$i.mp4)
+            ACC=$(python3 -c "print($ACC + $D)")
+          done
+          D7=$(ffprobe -v error -show_entries format=duration -of csv=p=0 segs/seg-07.mp4)
+          T1=$(python3 -c "print($ACC + 1.0)")
+          T2=$(python3 -c "print($ACC + $D7 / 2)")
+          echo "cena 07: inicio=$ACC dur=$D7 stills em $T1 e $T2"
+          ffmpeg -y -v error -ss $T1 -i criativo-faz-tudo-invisivel-40mais-v2.mp4 -frames:v 1 qa/cena07-inicio.png
+          ffmpeg -y -v error -ss $T2 -i criativo-faz-tudo-invisivel-40mais-v2.mp4 -frames:v 1 qa/cena07-meio.png
+          python3 - << 'PYEOF'
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small", device="cpu", compute_type="int8")
+          segs, _ = m.transcribe("criativo-faz-tudo-invisivel-40mais-v2.mp4", language="pt")
+          txt = "\n".join(f"[{s.start:6.2f} -> {s.end:6.2f}] {s.text.strip()}" for s in segs)
+          open("qa/transcricao-final.txt", "w").write(txt + "\n")
+          print(txt)
+          PYEOF
+
+      - name: Subir resultado (mp4 + QA + log)
+        uses: actions/upload-artifact@v4
+        with:
+          name: criativo-faztudo-v2
+          path: |
+            /home/runner/workspace/canal-muse-em-portugues/criativos/faz-tudo-build/criativo-faz-tudo-invisivel-40mais-v2.mp4
+            /home/runner/workspace/canal-muse-em-portugues/criativos/faz-tudo-build/qa/
+            /home/runner/workspace/canal-muse-em-portugues/criativos/faz-tudo-build/render.log
+          retention-days: 14
