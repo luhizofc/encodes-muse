@@ -118,6 +118,11 @@ def pop_scale(t, t0, dur=0.28):
     if t > t0 + dur: return 1.0
     return ease_out_back((t - t0) / dur)
 
+def safe_resize(img, s):
+    nw, nh = int(img.width * s), int(img.height * s)
+    if nw < 2 or nh < 2: return None
+    return img.resize((nw, nh), Image.LANCZOS)
+
 def wrap_text(d, t, f, max_w):
     words, lines, cur = t.split(), [], ""
     for w_ in words:
@@ -193,9 +198,9 @@ def draw_title(base, linhas, t):
         td = ImageDraw.Draw(tmp)
         center_text(td, W / 2, 4, ln["t"], f, cor + (255,))
         if s != 1.0:
-            nw, nh = int(W * s), int((size + 40) * s)
-            tmp = tmp.resize((nw, nh), Image.LANCZOS)
-            base.paste(tmp, (int(W / 2 - nw / 2), int(y + (size + 40) / 2 - nh / 2)), tmp)
+            tmp2 = safe_resize(tmp, s)
+            if tmp2 is not None:
+                base.paste(tmp2, (int(W / 2 - tmp2.width / 2), int(y + (size + 40) / 2 - tmp2.height / 2)), tmp2)
         else:
             base.paste(tmp, (0, y), tmp)
         y += int(size * 1.14)
@@ -220,9 +225,9 @@ def cena_personagem(c, t, fi):
             cd.line([78, 58, 44, 92], fill=WHITE, width=11)
             cd.text((118, 34), ct["titulo"], font=FBold(40), fill=NAVY)
             cd.text((118, 86), ct["sub"], font=FBody(31), fill=MUTED_TXT)
-            cw, ch = int(520 * s), int(150 * s)
-            card = card.resize((cw, ch), Image.LANCZOS)
-            im.paste(card, (W - 70 - cw, 560), card)
+            card2 = safe_resize(card, s)
+            if card2 is not None:
+                im.paste(card2, (W - 70 - card2.width, 560), card2)
     return im
 
 def cena_logo(c, t, fi):
@@ -242,9 +247,9 @@ def cena_logo(c, t, fi):
         tmp = Image.new("RGBA", (W, 300), (0, 0, 0, 0))
         td = ImageDraw.Draw(tmp)
         center_text(td, W / 2, 20, "ZOVIA", f, NAVY + (255,))
-        nw, nh = int(W * s), int(300 * s)
-        tmp = tmp.resize((nw, nh), Image.LANCZOS)
-        im.paste(tmp, (int(W/2 - nw/2), int(830 - nh/2)), tmp)
+        tmp2 = safe_resize(tmp, s)
+        if tmp2 is not None:
+            im.paste(tmp2, (int(W/2 - tmp2.width/2), int(830 - tmp2.height/2)), tmp2)
         if frac > 0.42:
             d = ImageDraw.Draw(im)
             tracked_text(d, W / 2, 1010, "O CAMINHO E A VIDA · JO 14:6", FBody(37), NAVY, 5)
@@ -281,9 +286,9 @@ def phone_app(c, t):
         center_text(cd, 72, 56, "M", FTitle(58), NAVY2)
         cd.text((146, 30), "Motora a caminho", font=FBold(37), fill=(242, 244, 248))
         cd.text((146, 82), "chega em 6 min", font=FBody(29), fill=(154, 167, 189))
-        cw, chh = int((pw - 72) * s), int(170 * s)
-        card = card.resize((cw, chh), Image.LANCZOS)
-        ph_img.paste(card, (36 + (pw - 72 - cw) // 2, 596), card)
+        card2 = safe_resize(card, s)
+        if card2 is not None:
+            ph_img.paste(card2, (36 + (pw - 72 - card2.width) // 2, 596), card2)
     # selo verificado
     if frac > 0.34:
         s = pop_scale(frac, 0.34, 0.22)
@@ -292,9 +297,9 @@ def phone_app(c, t):
         bd = ImageDraw.Draw(badge)
         bd.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=37, fill=GREEN + (255,))
         bd.text((30, 17), "✓ Verificado pela igreja", font=FBold(36), fill=WHITE)
-        bw2, bh2 = int(bw * s), int(bh * s)
-        badge = badge.resize((bw2, bh2), Image.LANCZOS)
-        ph_img.paste(badge, ((pw - bw2) // 2, 800), badge)
+        badge2 = safe_resize(badge, s)
+        if badge2 is not None:
+            ph_img.paste(badge2, ((pw - badge2.width) // 2, 800), badge2)
     # faixa corrida de culto grátis
     if frac > 0.60:
         s = pop_scale(frac, 0.60, 0.22)
@@ -304,9 +309,9 @@ def phone_app(c, t):
         bd.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=24, fill=GOLD_L + (255,))
         bd.text((28, 18), "Corrida de culto", font=FBold(36), fill=NAVY2)
         bd.text((28, 66), "GRÁTIS pra você · R$ 0,00", font=FTitle(38), fill=NAVY2)
-        bw2, bh2 = int(bw * s), int(bh * s)
-        ban = ban.resize((bw2, bh2), Image.LANCZOS)
-        ph_img.paste(ban, (36 + (bw - bw2) // 2, 906), ban)
+        ban2 = safe_resize(ban, s)
+        if ban2 is not None:
+            ph_img.paste(ban2, (36 + (bw - ban2.width) // 2, 906), ban2)
     # botão
     d.rounded_rectangle([36, ph - 128, pw - 36, ph - 44], radius=24, fill=GOLD + (255,))
     center_text(d, pw / 2, ph - 108, "Pedir ZOVIA agora", FBold(38), NAVY2)
@@ -330,9 +335,9 @@ def cena_palavras(c, t, fi):
             tmp = Image.new("RGBA", (W, 190), (0, 0, 0, 0))
             td = ImageDraw.Draw(tmp)
             center_text(td, W / 2, 8, p["t"], f, NAVY + (255,))
-            nw, nh = int(W * s), int(190 * s)
-            tmp = tmp.resize((nw, nh), Image.LANCZOS)
-            im.paste(tmp, (int(W/2 - nw/2), int(y + 95 - nh/2)), tmp)
+            tmp2 = safe_resize(tmp, s)
+            if tmp2 is not None:
+                im.paste(tmp2, (int(W/2 - tmp2.width/2), int(y + 95 - tmp2.height/2)), tmp2)
         y += 168
     a = c["assinatura"]
     if frac > a["em"]:
@@ -357,9 +362,9 @@ def cena_final(c, t, fi):
         tmp = Image.new("RGBA", (W, 320), (0, 0, 0, 0))
         td = ImageDraw.Draw(tmp)
         center_text(td, W / 2, 20, "ZOVIA", FTitle(235), NAVY + (255,))
-        nw, nh = int(W * s), int(320 * s)
-        tmp = tmp.resize((nw, nh), Image.LANCZOS)
-        im.paste(tmp, (int(W/2 - nw/2), int(560 - nh/2)), tmp)
+        tmp2 = safe_resize(tmp, s)
+        if tmp2 is not None:
+            im.paste(tmp2, (int(W/2 - tmp2.width/2), int(560 - tmp2.height/2)), tmp2)
     d = ImageDraw.Draw(im)
     tracked_text(d, W / 2, 730, "O CAMINHO COM VIDA", FBody(38), NAVY, 6)
     if frac > 0.10:
@@ -372,9 +377,9 @@ def cena_final(c, t, fi):
         bd = ImageDraw.Draw(btn)
         bd.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=64, fill=NAVY2 + (255,))
         center_text(bd, bw / 2, 34, "COMENTA  ZOVIA", FBold(52), WHITE)
-        bw2, bh2 = int(bw * s2), int(bh * s2)
-        btn = btn.resize((bw2, bh2), Image.LANCZOS)
-        im.paste(btn, ((W - bw2) // 2, 1000 + (bh - bh2) // 2), btn)
+        btn2 = safe_resize(btn, s2)
+        if btn2 is not None:
+            im.paste(btn2, ((W - btn2.width) // 2, 1000 + (bh - btn2.height) // 2), btn2)
         d = ImageDraw.Draw(im)
         center_text(d, W / 2, 1180, "e saiba como participar do piloto", FBody(36), (70, 52, 8))
     return im
