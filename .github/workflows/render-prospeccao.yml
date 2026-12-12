@@ -49,13 +49,13 @@ jobs:
           sheet.save('qa/folha-contato.png')
           print('stills:', len(files))
           EOF
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate reel-prospeccao-v2.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate reel-prospeccao-v3.mp4
       - name: Publicar artefato
         uses: actions/upload-artifact@v4
         with:
-          name: reel-prospeccao-v2
+          name: reel-prospeccao-v3
           path: |
-            pacote/reel-prospeccao-v2.mp4
+            pacote/reel-prospeccao-v3.mp4
             pacote/qa/
             pacote/alinhamento.json
           retention-days: 14
