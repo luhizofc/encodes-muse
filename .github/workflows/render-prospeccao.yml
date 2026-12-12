@@ -1,0 +1,57 @@
+name: render-prospeccao
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Baixar pacote de insumos (release)
+        run: |
+          mkdir -p pacote
+          gh release download insumos-prospeccao --repo luhizofc/encodes-muse --pattern 'pacote-prospeccao.tar.gz' --dir .
+          tar -xzf pacote-prospeccao.tar.gz -C pacote
+          find pacote -type f | sort
+      - name: Instalar ffmpeg + libs
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet "numpy==1.26.4" "Pillow==10.2.0" "faster-whisper==1.0.3"
+      - name: Alinhar narração (faster-whisper)
+        working-directory: pacote
+        run: python3 alinhar.py
+      - name: Renderizar o reel
+        working-directory: pacote
+        run: python3 render.py
+      - name: Gerar stills de QA
+        working-directory: pacote
+        run: STILLS=1 python3 render.py
+      - name: Folha de contato + metadados
+        working-directory: pacote
+        run: |
+          python3 - <<'EOF'
+          from PIL import Image
+          import glob
+          files = sorted(glob.glob('qa/still-*.png'))
+          cols, rows = 4, 2
+          tw, th = 270, 480
+          sheet = Image.new('RGB', (cols * tw, rows * th), (24, 22, 19))
+          for i, f in enumerate(files):
+              im = Image.open(f).resize((tw, th), Image.LANCZOS)
+              sheet.paste(im, ((i % cols) * tw, (i // cols) * th))
+          sheet.save('qa/folha-contato.png')
+          print('stills:', len(files))
+          EOF
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate reel-prospeccao-v1.mp4
+      - name: Publicar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-prospeccao-v1
+          path: |
+            pacote/reel-prospeccao-v1.mp4
+            pacote/qa/
+            pacote/alinhamento.json
+          retention-days: 14
