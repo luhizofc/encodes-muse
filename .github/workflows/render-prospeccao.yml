@@ -23,7 +23,7 @@ jobs:
       - name: Instalar ffmpeg + libs
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          python -m pip install --quiet "numpy==1.26.4" "Pillow==10.2.0" "faster-whisper==1.0.3"
+          python -m pip install --quiet "numpy==1.26.4" "Pillow==10.2.0" "faster-whisper==1.0.3" "requests"
       - name: Alinhar narração (faster-whisper)
         working-directory: pacote
         run: python3 alinhar.py
