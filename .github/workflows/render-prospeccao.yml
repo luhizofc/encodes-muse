@@ -16,10 +16,14 @@ jobs:
           gh release download insumos-prospeccao --repo luhizofc/encodes-muse --pattern 'pacote-prospeccao.tar.gz' --dir .
           tar -xzf pacote-prospeccao.tar.gz -C pacote
           find pacote -type f | sort
+      - name: Python 3.11 (pins das libs não têm wheel p/ 3.14)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Instalar ffmpeg + libs
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install --quiet "numpy==1.26.4" "Pillow==10.2.0" "faster-whisper==1.0.3"
+          python -m pip install --quiet "numpy==1.26.4" "Pillow==10.2.0" "faster-whisper==1.0.3"
       - name: Alinhar narração (faster-whisper)
         working-directory: pacote
         run: python3 alinhar.py
