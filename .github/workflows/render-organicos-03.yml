@@ -1,0 +1,48 @@
+name: render-organicos-03
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Baixar insumos da release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download insumos-organicos-03 --repo ${{ github.repository }} --pattern 'pacote-03.tar.gz'
+          tar -xzf pacote-03.tar.gz
+          ls -la pacote
+      - name: Instalar ffmpeg e dependências Python
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          pip install --quiet numpy==1.26.4 Pillow==10.2.0 faster-whisper==1.0.3
+      - name: Alinhar narração
+        run: |
+          cd pacote
+          python3 alinhar.py
+      - name: Renderizar
+        run: |
+          cd pacote
+          python3 render.py
+      - name: Stills de QA
+        run: |
+          cd pacote
+          STILLS=1 python3 render.py
+      - name: Folha de contato
+        run: |
+          cd pacote
+          mkdir -p qa
+          ffmpeg -y -v error -i 03-pratica-mito-verdade.mp4 -vf "fps=1/4,scale=270:480,tile=4x3:padding=4:margin=4" -frames:v 1 qa/folha-final.png
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 03-pratica-mito-verdade.mp4
+      - name: Subir resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: 03-pratica-mito-verdade
+          path: |
+            pacote/03-pratica-mito-verdade.mp4
+            pacote/qa/
+            pacote/alinhamento.json
+          retention-days: 14
