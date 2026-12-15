@@ -1,0 +1,12 @@
+{
+ "aulas": [
+  {
+   "config": "work/config-modulo6-extensao-chrome-gh.json",
+   "duracao_esperada": 230.68,
+   "mp4": "videos/modulo6-extensao-chrome.mp4",
+   "slug": "modulo6-extensao-chrome"
+  }
+ ],
+ "descricao": "Aula N3 do Prática (extensão do Chrome, Módulo 6) — encode via fábrica GitHub Actions após falha do encode local (moov ausente). duracao_esperada = narração 223,68 + 7s.",
+ "release_insumos": "insumos-extensao"
+}
